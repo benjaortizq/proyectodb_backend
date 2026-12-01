@@ -26,21 +26,6 @@ create table usuario (
 
 
 
--- tabla administrador. IDusuario  (NUEVA, sale de la regla "solo los administradores definen eventos")
--- un administrador es un usuario con permisos extra (especializacion de usuario), por eso su llave es el mismo ID del usuario
--- constraints:
--- la llave primaria es el ID del usuario, asi nadie puede ser admin dos veces
--- si se elimina el usuario se le quita lo de admin (cascade), pero si tiene eventos a su nombre la base no deja (ver tabla evento)
--- * el primer admin se mete a mano, ej. insert into administrador values (1);
-create table administrador (
-	ID_usuario 	INT not null,
-
-	primary key (ID_usuario),
-
-	constraint fk_administrador_usuario foreign key (ID_usuario) references usuario (ID_usuario) on delete cascade
-);
-
-
 
 -- tabla tipoactividad. id, nombre, descripcion
 -- constraints:
