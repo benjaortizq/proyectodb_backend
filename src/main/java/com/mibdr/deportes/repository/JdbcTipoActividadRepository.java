@@ -22,7 +22,6 @@ public class JdbcTipoActividadRepository implements TipoActividadRepository {
 
 
     // con map, convertimos cada fila en un objeto tipo "tipoactividad"
-    @Override
     public List<TipoActividad> findAll() {
         return jdbcTemplate.query(SELECT + " order by ID_tipo", JdbcTipoActividadRepository::map);
     }
