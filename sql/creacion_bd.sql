@@ -1,7 +1,7 @@
 
 
 -- creamos la base de datos
--- drop database if exists mibdr;
+drop database if exists mibdr;
 create database mibdr;
 select current_database();
 
@@ -67,17 +67,15 @@ create table ruta (
 );
 
 
--- tabla evento. Id, IDtipo, IDadmin, nombre, fecha, hora inicio, hora cierre, ubicacion
+-- tabla evento. Id, IDtipo, nombre, fecha, hora inicio, hora cierre, ubicacion
 -- constraints:
 -- la hora de inicio debe ser menor que la hora de cierre (debe ser antes la hora de inicio)
 -- si se borra un tipo de actividad cuyo evento esta asociada a esa actividad se detiene el borrado
 -- *ejemplo si hay un evento (marathon costa rica) y es de tipo carrera y se intenta borrar carrera (cuando el evento ya esta asociada al tipo) se detiene el borrado
--- solo los administradores definen eventos: ID_admin apunta a la tabla administrador (no a usuario), entonces si se mete el id de un usuario normal la base lo rechaza
--- si se intenta quitar un admin (o borrar su usuario) que tiene eventos a su nombre se detiene el borrado, primero hay que pasarle los eventos a otro admin
+-- * no hay administradores: el evento no guarda quien lo creo
 create table evento (
 	ID_evento 		SERIAL,
 	ID_tipo			INT not null,
-	ID_admin		INT not null,
 	nombre_evento   VARCHAR(100) not null,
 	fecha 			DATE not null,
 	hora_inicio 	TIME not null,
@@ -88,8 +86,7 @@ create table evento (
 
 	constraint chk_evento_horas check (hora_cierre > hora_inicio),
 
-	constraint fk_evento_tipo foreign key (ID_tipo) references tipo_actividad (ID_tipo) on delete restrict,
-	constraint fk_evento_admin foreign key (ID_admin) references administrador (ID_usuario) on delete restrict
+	constraint fk_evento_tipo foreign key (ID_tipo) references tipo_actividad (ID_tipo) on delete restrict
 );
 
 
