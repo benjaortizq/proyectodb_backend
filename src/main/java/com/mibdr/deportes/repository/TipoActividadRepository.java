@@ -7,4 +7,7 @@ import java.util.Optional;
 public interface TipoActividadRepository {
     Optional<TipoActividad> findById(Integer id);
     List<TipoActividad> findAll();
+    TipoActividad insert(TipoActividad tipoActividad);
+    Optional<TipoActividad> update(Integer id, TipoActividad tipoActividad);
+    boolean deleteById(Integer id);
 }

@@ -1,0 +1,71 @@
+package com.mibdr.deportes.repository;
+
+import com.mibdr.deportes.data.Usuario;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+
+@Repository
+public class JdbcUsuarioRepository implements UsuarioRepository {
+    private static final String COLUMNAS =
+            "ID_usuario, nombre_completo, correo, fecha_registro, fecha_nacimiento";
+    private static final String SELECT = "select " + COLUMNAS + " from usuario";
+
+    private final JdbcTemplate jdbcTemplate;
+
+    public JdbcUsuarioRepository(JdbcTemplate jdbcTemplate) {
+        this.jdbcTemplate = jdbcTemplate;
+    }
+
+    @Override
+    public List<Usuario> findAll() {
+        return jdbcTemplate.query(SELECT + " order by ID_usuario", JdbcUsuarioRepository::map);
+    }
+
+    @Override
+    public Optional<Usuario> findById(Integer id) {
+        return jdbcTemplate.query(SELECT + " where ID_usuario = ?", JdbcUsuarioRepository::map, id)
+                .stream().findFirst();
+    }
+
+    // ID_usuario (SERIAL) y fecha_registro (default) los pone la BD, por eso no van en el insert
+    // con "returning" recuperamos el id y la fecha que se generaron
+    @Override
+    public Usuario insert(Usuario u) {
+        return jdbcTemplate.queryForObject(
+                "insert into usuario (nombre_completo, correo, fecha_nacimiento) values (?, ?, ?) returning " + COLUMNAS,
+                JdbcUsuarioRepository::map,
+                u.getNombreCompleto(), u.getCorreo(), u.getFechaNacimiento());
+    }
+
+    // fecha_registro no se toca, es la fecha en que se registro
+    @Override
+    public Optional<Usuario> update(Integer id, Usuario u) {
+        return jdbcTemplate.query(
+                "update usuario set nombre_completo = ?, correo = ?, fecha_nacimiento = ? where ID_usuario = ? returning " + COLUMNAS,
+                JdbcUsuarioRepository::map,
+                u.getNombreCompleto(), u.getCorreo(), u.getFechaNacimiento(), id)
+                .stream().findFirst();
+    }
+
+    // la BD borra en cascada sus sesiones, dispositivos, inscripciones, metas y valoraciones
+    @Override
+    public boolean deleteById(Integer id) {
+        return jdbcTemplate.update("delete from usuario where ID_usuario = ?", id) > 0;
+    }
+
+    private static Usuario map(ResultSet rs, int rowNum) throws SQLException {
+        Usuario usuario = new Usuario();
+        usuario.setIdUsuario(rs.getInt("ID_usuario"));
+        usuario.setNombreCompleto(rs.getString("nombre_completo"));
+        usuario.setCorreo(rs.getString("correo"));
+        usuario.setFechaRegistro(rs.getObject("fecha_registro", LocalDate.class));
+        usuario.setFechaNacimiento(rs.getObject("fecha_nacimiento", LocalDate.class));
+        return usuario;
+    }
+}
