@@ -1,0 +1,103 @@
+# Pruebas de la API. En IntelliJ: abrir este archivo y darle a la flechita verde
+# que sale a la izquierda de cada peticion. La app tiene que estar corriendo.
+
+@host = http://localhost:8080/api
+
+
+### ======================== TIPOS DE ACTIVIDAD ========================
+
+### Listar todos
+GET {{host}}/tipos-actividad
+
+### Buscar uno (200)
+GET {{host}}/tipos-actividad/3
+
+### Buscar uno que no existe (404)
+GET {{host}}/tipos-actividad/999
+
+### Crear (201). ID_tipo no es SERIAL, entonces se manda en el body
+POST {{host}}/tipos-actividad
+Content-Type: application/json
+
+{
+  "idTipo": 6,
+  "nombre": "natación",
+  "descripcion": "Piscina o aguas abiertas"
+}
+
+### Crear con un nombre que ya existe (409)
+POST {{host}}/tipos-actividad
+Content-Type: application/json
+
+{
+  "idTipo": 7,
+  "nombre": "running",
+  "descripcion": "nombre repetido"
+}
+
+### Editar (200)
+PUT {{host}}/tipos-actividad/6
+Content-Type: application/json
+
+{
+  "nombre": "natación",
+  "descripcion": "Solo piscina"
+}
+
+### Borrar (204)
+DELETE {{host}}/tipos-actividad/6
+
+### Borrar un tipo que usan eventos y sesiones (409)
+DELETE {{host}}/tipos-actividad/1
+
+
+### ============================ USUARIOS ============================
+
+### Listar todos
+GET {{host}}/usuarios
+
+### Buscar uno
+GET {{host}}/usuarios/2
+
+### Registrarse (201). El id y la fechaRegistro los pone la BD: fijarse que id devuelve
+POST {{host}}/usuarios
+Content-Type: application/json
+
+{
+  "nombreCompleto": "Persona Prueba",
+  "correo": "prueba@correo.com",
+  "fechaNacimiento": "2000-05-10"
+}
+
+### Registrarse con un correo que ya existe (409)
+POST {{host}}/usuarios
+Content-Type: application/json
+
+{
+  "nombreCompleto": "Otra Persona",
+  "correo": "daniel.quesada@correo.com",
+  "fechaNacimiento": "2000-05-10"
+}
+
+### Fecha de nacimiento en el futuro (400, la frena el check de la BD)
+POST {{host}}/usuarios
+Content-Type: application/json
+
+{
+  "nombreCompleto": "Del Futuro",
+  "correo": "futuro@correo.com",
+  "fechaNacimiento": "2030-01-01"
+}
+
+### Editar (cambiar el 4 por el id que devolvio el POST)
+PUT {{host}}/usuarios/4
+Content-Type: application/json
+
+{
+  "nombreCompleto": "Persona Prueba Editada",
+  "correo": "prueba.editada@correo.com",
+  "fechaNacimiento": "2000-05-11"
+}
+
+### Borrar (204). Se borra en cascada todo lo del usuario
+DELETE {{host}}/usuarios/4
