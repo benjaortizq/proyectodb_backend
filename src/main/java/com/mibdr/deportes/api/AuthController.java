@@ -16,13 +16,13 @@ public class AuthController {
         this.auth = auth;
     }
 
-    public record LoginBody(String correo, String contrasena) {}
+    public record LoginBody(String correo) {}
 
-    // [público] body: correo y contrasena
-    // responde { "token": "...", "usuario": {...} } o 401 si no coinciden
+    // [público] body: { "correo": "..." }  (el usuario no tiene contrasena)
+    // responde { "token": "...", "usuario": {...} } o 401 si no hay usuario con ese correo
     @PostMapping("/login")
     public AuthService.Sesion login(@RequestBody LoginBody body) {
-        return auth.login(body.correo(), body.contrasena());
+        return auth.login(body.correo());
     }
 
     // [logueado] invalida el token que viene en el header

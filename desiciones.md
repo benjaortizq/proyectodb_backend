@@ -138,9 +138,9 @@ DELETE  /api/metas/{id}           [dueño]
  
 NOTAS
 -----
-- La tabla usuario no tiene contraseña. Para que lo de [admin] funcione, la
-  API tiene que saber quién llama: si van a hacer login, falta una columna
-  contrasena_hash en usuario y un POST /api/auth/login.
+- La tabla usuario no tiene contraseña (así viene en el diagrama). El login
+  es POST /api/auth/login con solo { "correo" }: devuelve un token que el
+  frontend manda en el header Authorization: Bearer <token>.
 - Cosas que valida la API porque la BD no las revisa:
   * que el dispositivo que se agrega a una sesión sea del mismo usuario
   * que si una sesión trae ID_evento, el usuario esté inscrito en ese evento

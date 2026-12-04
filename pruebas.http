@@ -2,7 +2,7 @@
 # que sale a la izquierda de cada peticion. La app tiene que estar corriendo.
 #
 # PRIMERO correr el LOGIN: guarda el token solito y las demas peticiones lo usan.
-# Los 3 usuarios de datos.sql tienen la contrasena "clave123".
+# No hay contrasena: se entra solo con el correo.
 # Si se reinicia la API hay que volver a hacer login (los tokens viven en memoria).
 
 @host = http://localhost:8080/api
@@ -15,19 +15,17 @@ POST {{host}}/auth/login
 Content-Type: application/json
 
 {
-  "correo": "mariajose.vargas@correo.com",
-  "contrasena": "clave123"
+  "correo": "mariajose.vargas@correo.com"
 }
 
 > {% client.global.set("token", response.body.token); %}
 
-### Login con contraseña mala (401)
+### Login con un correo que no existe (401)
 POST {{host}}/auth/login
 Content-Type: application/json
 
 {
-  "correo": "mariajose.vargas@correo.com",
-  "contrasena": "equivocada"
+  "correo": "nadie@correo.com"
 }
 
 ### Cerrar sesión (después de esto el token ya no sirve, hay que hacer login otra vez)
@@ -44,19 +42,17 @@ Content-Type: application/json
 {
   "nombreCompleto": "Persona Prueba",
   "correo": "prueba@correo.com",
-  "fechaNacimiento": "2000-05-10",
-  "contrasena": "miclave123"
+  "fechaNacimiento": "2000-05-10"
 }
 
-### Registrarse con contraseña muy corta (400)
+### Registrarse con un correo que ya existe (409)
 POST {{host}}/usuarios
 Content-Type: application/json
 
 {
   "nombreCompleto": "Otra Persona",
-  "correo": "otra@correo.com",
-  "fechaNacimiento": "2000-05-10",
-  "contrasena": "123"
+  "correo": "mariajose.vargas@correo.com",
+  "fechaNacimiento": "2000-05-10"
 }
 
 ### Ver mi perfil (200)
@@ -70,7 +66,7 @@ Authorization: Bearer {{token}}
 ### Ver perfil sin token (401)
 GET {{host}}/usuarios/1
 
-### Editar mi perfil. "contrasena" es opcional: si no viene, se queda la misma
+### Editar mi perfil
 PUT {{host}}/usuarios/1
 Content-Type: application/json
 Authorization: Bearer {{token}}

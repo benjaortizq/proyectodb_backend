@@ -18,9 +18,8 @@ public class UsuarioController {
         this.service = service;
     }
 
-    // [público] registrarse. body: nombreCompleto, correo, fechaNacimiento, contrasena
+    // [público] registrarse. body: nombreCompleto, correo, fechaNacimiento
     // 409 si el correo ya existe, 400 si la fecha de nacimiento no es antes de hoy
-    // o si la contrasena tiene menos de 6 caracteres
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public Usuario crear(@RequestBody Usuario usuario) {
@@ -35,8 +34,7 @@ public class UsuarioController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
-    // [dueño] cambia nombreCompleto, correo y fechaNacimiento.
-    // si el body trae "contrasena" tambien la cambia (si no, se queda la misma)
+    // [dueño] cambia nombreCompleto, correo y fechaNacimiento
     @PutMapping("/{id}")
     public ResponseEntity<Usuario> actualizar(@UsuarioLogueado Integer idLogueado,
                                               @PathVariable Integer id, @RequestBody Usuario usuario) {
