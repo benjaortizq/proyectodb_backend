@@ -1,13 +1,15 @@
 package com.mibdr.deportes.repository;
 
+import com.mibdr.deportes.data.Credenciales;
 import com.mibdr.deportes.data.Usuario;
-import java.util.List;
 import java.util.Optional;
 
 public interface UsuarioRepository {
-    List<Usuario> findAll();
     Optional<Usuario> findById(Integer id);
-    Usuario insert(Usuario usuario);
+    boolean existsById(Integer id);
+    Optional<Credenciales> findCredenciales(String correo);
+    Usuario insert(Usuario usuario, String contrasenaHash);
     Optional<Usuario> update(Integer id, Usuario usuario);
+    void updateContrasena(Integer id, String contrasenaHash);
     boolean deleteById(Integer id);
 }

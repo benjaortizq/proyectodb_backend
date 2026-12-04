@@ -10,10 +10,11 @@ truncate table valoracion_ruta, meta, inscripcion, sesionXdispositivo, sesion,
 
 -- usuarios
 -- la fecha de registro siempre es antes de las sesiones de cada uno
-insert into usuario (ID_usuario, nombre_completo, correo, fecha_registro, fecha_nacimiento) values
-	(1, 'María José Vargas Solano', 'mariajose.vargas@correo.com', '2025-01-15', '1998-04-22'),
-	(2, 'Daniel Quesada Mora', 'daniel.quesada@correo.com', '2025-03-02', '1993-11-08'),
-	(3, 'Sofía Jiménez Rojas', 'sofia.jimenez@correo.com', '2025-06-20', '2001-07-30');
+-- los 3 usuarios de prueba tienen la contrasena "clave123" (aqui va el hash BCrypt, no la contrasena)
+insert into usuario (ID_usuario, nombre_completo, correo, fecha_registro, fecha_nacimiento, contrasena_hash) values
+	(1, 'María José Vargas Solano', 'mariajose.vargas@correo.com', '2025-01-15', '1998-04-22', '$2a$10$yd.3GTFYcByCM0xkvRfhWeBeHNqqugQVY8DQ18HWcJVOSMBPPJqyu'),
+	(2, 'Daniel Quesada Mora', 'daniel.quesada@correo.com', '2025-03-02', '1993-11-08', '$2a$10$yd.3GTFYcByCM0xkvRfhWeBeHNqqugQVY8DQ18HWcJVOSMBPPJqyu'),
+	(3, 'Sofía Jiménez Rojas', 'sofia.jimenez@correo.com', '2025-06-20', '2001-07-30', '$2a$10$yd.3GTFYcByCM0xkvRfhWeBeHNqqugQVY8DQ18HWcJVOSMBPPJqyu');
 
 
 -- tipos de actividad

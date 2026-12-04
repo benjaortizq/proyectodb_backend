@@ -1,7 +1,85 @@
 # Pruebas de la API. En IntelliJ: abrir este archivo y darle a la flechita verde
 # que sale a la izquierda de cada peticion. La app tiene que estar corriendo.
+#
+# PRIMERO correr el LOGIN: guarda el token solito y las demas peticiones lo usan.
+# Los 3 usuarios de datos.sql tienen la contrasena "clave123".
+# Si se reinicia la API hay que volver a hacer login (los tokens viven en memoria).
 
 @host = http://localhost:8080/api
+
+
+### ============================= LOGIN =============================
+
+### Login como María José (usuario 1). Guarda el token en {{token}}
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "mariajose.vargas@correo.com",
+  "contrasena": "clave123"
+}
+
+> {% client.global.set("token", response.body.token); %}
+
+### Login con contraseña mala (401)
+POST {{host}}/auth/login
+Content-Type: application/json
+
+{
+  "correo": "mariajose.vargas@correo.com",
+  "contrasena": "equivocada"
+}
+
+### Cerrar sesión (después de esto el token ya no sirve, hay que hacer login otra vez)
+POST {{host}}/auth/logout
+Authorization: Bearer {{token}}
+
+
+### ============================ USUARIOS ============================
+
+### Registrarse (201). No ocupa login
+POST {{host}}/usuarios
+Content-Type: application/json
+
+{
+  "nombreCompleto": "Persona Prueba",
+  "correo": "prueba@correo.com",
+  "fechaNacimiento": "2000-05-10",
+  "contrasena": "miclave123"
+}
+
+### Registrarse con contraseña muy corta (400)
+POST {{host}}/usuarios
+Content-Type: application/json
+
+{
+  "nombreCompleto": "Otra Persona",
+  "correo": "otra@correo.com",
+  "fechaNacimiento": "2000-05-10",
+  "contrasena": "123"
+}
+
+### Ver mi perfil (200)
+GET {{host}}/usuarios/1
+Authorization: Bearer {{token}}
+
+### Ver el perfil de otro (403)
+GET {{host}}/usuarios/2
+Authorization: Bearer {{token}}
+
+### Ver perfil sin token (401)
+GET {{host}}/usuarios/1
+
+### Editar mi perfil. "contrasena" es opcional: si no viene, se queda la misma
+PUT {{host}}/usuarios/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "nombreCompleto": "María José Vargas Solano",
+  "correo": "mariajose.vargas@correo.com",
+  "fechaNacimiento": "1998-04-22"
+}
 
 
 ### ======================== TIPOS DE ACTIVIDAD ========================
@@ -9,95 +87,125 @@
 ### Listar todos
 GET {{host}}/tipos-actividad
 
-### Buscar uno (200)
+### Buscar uno
 GET {{host}}/tipos-actividad/3
 
-### Buscar uno que no existe (404)
-GET {{host}}/tipos-actividad/999
 
-### Crear (201). ID_tipo no es SERIAL, entonces se manda en el body
-POST {{host}}/tipos-actividad
+### ============================== RUTAS ==============================
+
+### Listar todas (con promedio de calificación)
+GET {{host}}/rutas
+
+### Filtrar por superficie (asfalto, tierra, pista, arena)
+GET {{host}}/rutas?superficie=tierra
+
+### Filtrar por ubicación (busca por pedazo de texto, sin importar mayúsculas)
+GET {{host}}/rutas?ubicacion=cartago
+
+### Ver una ruta
+GET {{host}}/rutas/1
+
+### Crear una ruta (201, ocupa login). desnivel es opcional
+POST {{host}}/rutas
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-  "idTipo": 6,
-  "nombre": "natación",
-  "descripcion": "Piscina o aguas abiertas"
+  "nombre": "Vuelta al Parque de la Paz",
+  "ubicacion": "San José",
+  "desnivel": 10,
+  "tipoSuperficie": "asfalto",
+  "distanciaKm": 4.2
 }
 
-### Crear con un nombre que ya existe (409)
-POST {{host}}/tipos-actividad
+### Crear con superficie inválida (400)
+POST {{host}}/rutas
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-  "idTipo": 7,
-  "nombre": "running",
-  "descripcion": "nombre repetido"
+  "nombre": "Ruta de lodo",
+  "ubicacion": "Turrialba",
+  "tipoSuperficie": "lodo",
+  "distanciaKm": 3
 }
 
-### Editar (200)
-PUT {{host}}/tipos-actividad/6
+
+### =========================== VALORACIONES ===========================
+
+### Valoraciones de una ruta
+GET {{host}}/rutas/1/valoraciones
+
+### Valoraciones que hizo un usuario
+GET {{host}}/usuarios/1/valoraciones
+
+### Calificar una ruta (o cambiar la calificación si ya la había calificado)
+PUT {{host}}/rutas/7/valoraciones/1
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-  "nombre": "natación",
-  "descripcion": "Solo piscina"
+  "calificacion": 4,
+  "comentario": "Linda vista, pero la arena cansa"
 }
 
-### Borrar (204)
-DELETE {{host}}/tipos-actividad/6
+### Calificación fuera de rango (400)
+PUT {{host}}/rutas/7/valoraciones/1
+Content-Type: application/json
+Authorization: Bearer {{token}}
 
-### Borrar un tipo que usan eventos y sesiones (409)
-DELETE {{host}}/tipos-actividad/1
+{
+  "calificacion": 9
+}
+
+### Borrar mi calificación (204)
+DELETE {{host}}/rutas/7/valoraciones/1
+Authorization: Bearer {{token}}
 
 
-### ============================ USUARIOS ============================
+### ============================= EVENTOS =============================
 
 ### Listar todos
-GET {{host}}/usuarios
+GET {{host}}/eventos
 
-### Buscar uno
-GET {{host}}/usuarios/2
+### Filtrar: tipo de actividad y rango de fechas (todos opcionales)
+GET {{host}}/eventos?tipo=1&desde=2026-01-01&hasta=2026-12-31
 
-### Registrarse (201). El id y la fechaRegistro los pone la BD: fijarse que id devuelve
-POST {{host}}/usuarios
+### Ver un evento
+GET {{host}}/eventos/5
+
+
+### =========================== INSCRIPCIONES ===========================
+
+### Inscritos de un evento (por dorsal)
+GET {{host}}/eventos/2/inscripciones
+
+### Resultados de un evento (por posición)
+GET {{host}}/eventos/2/inscripciones?orden=posicion
+
+### Mis inscripciones
+GET {{host}}/usuarios/1/inscripciones
+Authorization: Bearer {{token}}
+
+### Inscribirme a un evento (201). 409 si ya estoy inscrito o el dorsal ya está tomado
+POST {{host}}/eventos/3/inscripciones
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-  "nombreCompleto": "Persona Prueba",
-  "correo": "prueba@correo.com",
-  "fechaNacimiento": "2000-05-10"
+  "dorsal": 500
 }
 
-### Registrarse con un correo que ya existe (409)
-POST {{host}}/usuarios
+### Cargar mi resultado (los dos campos son opcionales)
+PATCH {{host}}/eventos/3/inscripciones/1
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
-  "nombreCompleto": "Otra Persona",
-  "correo": "daniel.quesada@correo.com",
-  "fechaNacimiento": "2000-05-10"
+  "tiempo": "02:59:10",
+  "posicion": 25
 }
 
-### Fecha de nacimiento en el futuro (400, la frena el check de la BD)
-POST {{host}}/usuarios
-Content-Type: application/json
-
-{
-  "nombreCompleto": "Del Futuro",
-  "correo": "futuro@correo.com",
-  "fechaNacimiento": "2030-01-01"
-}
-
-### Editar (cambiar el 4 por el id que devolvio el POST)
-PUT {{host}}/usuarios/4
-Content-Type: application/json
-
-{
-  "nombreCompleto": "Persona Prueba Editada",
-  "correo": "prueba.editada@correo.com",
-  "fechaNacimiento": "2000-05-11"
-}
-
-### Borrar (204). Se borra en cascada todo lo del usuario
-DELETE {{host}}/usuarios/4
+### Desinscribirme (204)
+DELETE {{host}}/eventos/3/inscripciones/1
+Authorization: Bearer {{token}}

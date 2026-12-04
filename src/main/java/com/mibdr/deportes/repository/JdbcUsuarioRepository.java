@@ -1,17 +1,18 @@
 package com.mibdr.deportes.repository;
 
+import com.mibdr.deportes.data.Credenciales;
 import com.mibdr.deportes.data.Usuario;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Optional;
 
 
 @Repository
 public class JdbcUsuarioRepository implements UsuarioRepository {
+    // ojo: contrasena_hash NO va en las columnas, asi nunca se lee sin querer
     private static final String COLUMNAS =
             "ID_usuario, nombre_completo, correo, fecha_registro, fecha_nacimiento";
     private static final String SELECT = "select " + COLUMNAS + " from usuario";
@@ -23,24 +24,35 @@ public class JdbcUsuarioRepository implements UsuarioRepository {
     }
 
     @Override
-    public List<Usuario> findAll() {
-        return jdbcTemplate.query(SELECT + " order by ID_usuario", JdbcUsuarioRepository::map);
+    public Optional<Usuario> findById(Integer id) {
+        return jdbcTemplate.query(SELECT + " where ID_usuario = ?", JdbcUsuarioRepository::map, id)
+                .stream().findFirst();
     }
 
     @Override
-    public Optional<Usuario> findById(Integer id) {
-        return jdbcTemplate.query(SELECT + " where ID_usuario = ?", JdbcUsuarioRepository::map, id)
+    public boolean existsById(Integer id) {
+        return Boolean.TRUE.equals(jdbcTemplate.queryForObject(
+                "select exists (select 1 from usuario where ID_usuario = ?)", Boolean.class, id));
+    }
+
+    // para el login: se busca el correo sin importar mayusculas
+    @Override
+    public Optional<Credenciales> findCredenciales(String correo) {
+        return jdbcTemplate.query(
+                "select ID_usuario, contrasena_hash from usuario where lower(correo) = lower(?)",
+                (rs, n) -> new Credenciales(rs.getInt("ID_usuario"), rs.getString("contrasena_hash")),
+                correo)
                 .stream().findFirst();
     }
 
     // ID_usuario (SERIAL) y fecha_registro (default) los pone la BD, por eso no van en el insert
     // con "returning" recuperamos el id y la fecha que se generaron
     @Override
-    public Usuario insert(Usuario u) {
+    public Usuario insert(Usuario u, String contrasenaHash) {
         return jdbcTemplate.queryForObject(
-                "insert into usuario (nombre_completo, correo, fecha_nacimiento) values (?, ?, ?) returning " + COLUMNAS,
+                "insert into usuario (nombre_completo, correo, fecha_nacimiento, contrasena_hash) values (?, ?, ?, ?) returning " + COLUMNAS,
                 JdbcUsuarioRepository::map,
-                u.getNombreCompleto(), u.getCorreo(), u.getFechaNacimiento());
+                u.getNombreCompleto(), u.getCorreo(), u.getFechaNacimiento(), contrasenaHash);
     }
 
     // fecha_registro no se toca, es la fecha en que se registro
@@ -51,6 +63,11 @@ public class JdbcUsuarioRepository implements UsuarioRepository {
                 JdbcUsuarioRepository::map,
                 u.getNombreCompleto(), u.getCorreo(), u.getFechaNacimiento(), id)
                 .stream().findFirst();
+    }
+
+    @Override
+    public void updateContrasena(Integer id, String contrasenaHash) {
+        jdbcTemplate.update("update usuario set contrasena_hash = ? where ID_usuario = ?", contrasenaHash, id);
     }
 
     // la BD borra en cascada sus sesiones, dispositivos, inscripciones, metas y valoraciones

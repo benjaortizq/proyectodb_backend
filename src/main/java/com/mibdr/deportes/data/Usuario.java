@@ -1,5 +1,6 @@
 package com.mibdr.deportes.data;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 import java.time.LocalDate;
 
@@ -11,4 +12,9 @@ public class Usuario {
     private String correo;
     private LocalDate fechaRegistro;  // lo pone la BD (default CURRENT_DATE)
     private LocalDate fechaNacimiento;
+
+    // WRITE_ONLY: se puede mandar en el body (registro o cambio de contrasena)
+    // pero nunca sale en las respuestas. En la BD se guarda solo el hash
+    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
+    private String contrasena;
 }

@@ -6,17 +6,19 @@ create database mibdr;
 select current_database();
 
 
--- tabla usuario. id, nombrecompleto, correo, fecharegistro y fecha nacimiento
+-- tabla usuario. id, nombrecompleto, correo, fecharegistro, fecha nacimiento y contrasena
 -- constraints:
 -- la fecha de nacimiento debe ser menor a la fecha de registro por obvias razones
--- el correo electronico debe ser unico para cada persona
+-- el correo electronico debe ser unico para cada persona (con el correo se inicia sesion)
 -- * serial hace que sea not null y va enumerando solo los ids mientras de van creando
+-- * la contrasena NUNCA se guarda tal cual: la API guarda el hash BCrypt (siempre mide 60 caracteres)
 create table usuario (
     ID_usuario          SERIAL,
     nombre_completo 	VARCHAR(100) not null,
     correo 				VARCHAR(100)  not null,
     fecha_registro      DATE not null  default CURRENT_DATE, --ojo
     fecha_nacimiento    DATE not null,
+    contrasena_hash     VARCHAR(100) not null,
 
     primary key (ID_usuario),
 
