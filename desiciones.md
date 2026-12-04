@@ -25,17 +25,6 @@ PUT     /api/usuarios/{id}  [dueño]
 DELETE  /api/usuarios/{id}  [dueño o admin]
         Borra en cascada todo lo suyo. 409 si es admin con eventos.
  
- 
-ADMINISTRADORES (tabla nueva)
------------------------------
-GET     /api/administradores              [admin]
-POST    /api/administradores              [admin]
-        Body: ID_usuario. Vuelve admin a un usuario que ya existe.
-        El primer admin se mete a mano en el script de carga.
-DELETE  /api/administradores/{idUsuario}  [admin]
-        409 si todavía tiene eventos a su nombre.
- 
- 
 TIPOS DE ACTIVIDAD
 ------------------
 GET     /api/tipos-actividad       [público]
