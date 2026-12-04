@@ -1,9 +1,12 @@
 
 
--- creamos la base de datos
-drop database if exists mibdr;
-create database mibdr;
+-- correr este script ESTANDO CONECTADO a la base mibdr (en DBeaver: Alt+X para correrlo completo)
+-- no se puede hacer "drop database mibdr" estando conectado a ella, entonces en vez de eso
+-- se borra el schema public con todo lo que tiene (tablas, vistas, datos) y se crea vacio otra vez
+-- * la primera vez hay que crear la base a mano (conectado a la base postgres): create database mibdr;
 select current_database();
+drop schema if exists public cascade;
+create schema public;
 
 
 -- tabla usuario. id, nombrecompleto, correo, fecharegistro y fecha nacimiento
