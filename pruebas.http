@@ -209,3 +209,254 @@ Authorization: Bearer {{token}}
 ### Desinscribirme (204)
 DELETE {{host}}/eventos/3/inscripciones/1
 Authorization: Bearer {{token}}
+
+
+
+### ============================ DISPOSITIVOS ============================
+
+### Mis dispositivos
+GET {{host}}/usuarios/1/dispositivos
+Authorization: Bearer {{token}}
+
+### Dispositivos de otro usuario (403)
+GET {{host}}/usuarios/2/dispositivos
+Authorization: Bearer {{token}}
+
+### Ver uno de mis dispositivos
+GET {{host}}/dispositivos/1
+Authorization: Bearer {{token}}
+
+### Agregar un dispositivo (201). Queda a nombre del usuario del token
+POST {{host}}/dispositivos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "tipo": "reloj",
+  "marca": "Suunto",
+  "modelo": "Race",
+  "anio": 2025
+}
+
+### Tipo de dispositivo inválido (400)
+POST {{host}}/dispositivos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "tipo": "tostadora",
+  "marca": "X",
+  "modelo": "Y",
+  "anio": 2025
+}
+
+### Cambiar un dispositivo (el 11 es el que se acaba de crear)
+PUT {{host}}/dispositivos/11
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "tipo": "reloj",
+  "marca": "Suunto",
+  "modelo": "Race S",
+  "anio": 2025
+}
+
+### Borrar un dispositivo (204)
+DELETE {{host}}/dispositivos/11
+Authorization: Bearer {{token}}
+
+
+### ============================== SESIONES ==============================
+
+### Mis sesiones (con duración, ritmo y velocidad calculados en la vista)
+GET {{host}}/usuarios/1/sesiones
+Authorization: Bearer {{token}}
+
+### Filtrar: rango de fechas, tipo de actividad y evento (todos opcionales)
+GET {{host}}/usuarios/1/sesiones?desde=2026-01-01&hasta=2026-12-31&tipo=1
+Authorization: Bearer {{token}}
+
+### Ver una sesión (trae los dispositivos que se usaron)
+GET {{host}}/sesiones/11
+Authorization: Bearer {{token}}
+
+### Ver la sesión de otro usuario (403)
+GET {{host}}/sesiones/19
+Authorization: Bearer {{token}}
+
+### Registrar una sesión al aire libre con sus dispositivos (201)
+POST {{host}}/sesiones
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idTipo": 1,
+  "idRuta": 1,
+  "fecha": "2026-12-01",
+  "horaInicio": "06:00:00",
+  "horaFinalizacion": "06:50:00",
+  "esInterior": false,
+  "distanciaKm": 10,
+  "bpmPromedio": 150,
+  "calorias": 600,
+  "idDispositivos": [1, 2]
+}
+
+### Sesión en interior (sin ruta)
+POST {{host}}/sesiones
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idTipo": 5,
+  "fecha": "2026-12-02",
+  "horaInicio": "18:00:00",
+  "horaFinalizacion": "18:40:00",
+  "esInterior": true,
+  "distanciaKm": 7.5
+}
+
+### Sesión al aire libre sin ruta (400, lo frena el check de la BD)
+POST {{host}}/sesiones
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idTipo": 1,
+  "fecha": "2026-12-01",
+  "horaInicio": "06:00:00",
+  "horaFinalizacion": "06:50:00",
+  "distanciaKm": 10
+}
+
+### Sesión con un dispositivo que no es mío (403, y no se guarda nada)
+POST {{host}}/sesiones
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idTipo": 1,
+  "idRuta": 1,
+  "fecha": "2026-12-01",
+  "horaInicio": "06:00:00",
+  "horaFinalizacion": "06:50:00",
+  "distanciaKm": 10,
+  "idDispositivos": [4]
+}
+
+### Sesión de un evento en el que no estoy inscrito (400)
+POST {{host}}/sesiones
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idTipo": 2,
+  "idRuta": 3,
+  "idEvento": 3,
+  "fecha": "2026-05-10",
+  "horaInicio": "06:00:00",
+  "horaFinalizacion": "08:00:00",
+  "distanciaKm": 31
+}
+
+### Cambiar una sesión (la 46 es la primera que se creó arriba)
+PUT {{host}}/sesiones/46
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idTipo": 1,
+  "idRuta": 1,
+  "fecha": "2026-12-01",
+  "horaInicio": "06:00:00",
+  "horaFinalizacion": "06:55:00",
+  "esInterior": false,
+  "distanciaKm": 10.5,
+  "bpmPromedio": 152,
+  "calorias": 640
+}
+
+### Dispositivos usados en una sesión
+GET {{host}}/sesiones/46/dispositivos
+Authorization: Bearer {{token}}
+
+### Quitar un dispositivo de la sesión (204)
+DELETE {{host}}/sesiones/46/dispositivos/2
+Authorization: Bearer {{token}}
+
+### Agregar un dispositivo a la sesión (201). 409 si ya estaba
+POST {{host}}/sesiones/46/dispositivos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "idDispositivo": 2
+}
+
+### Borrar una sesión (204)
+DELETE {{host}}/sesiones/46
+Authorization: Bearer {{token}}
+
+
+### =============================== METAS ===============================
+
+### Mis metas
+GET {{host}}/usuarios/1/metas
+Authorization: Bearer {{token}}
+
+### Filtrar por estado y evento (opcionales)
+GET {{host}}/usuarios/1/metas?estado=cumplida
+Authorization: Bearer {{token}}
+
+### Ver una meta
+GET {{host}}/metas/3
+Authorization: Bearer {{token}}
+
+### Progreso de una meta ("Correr 45 km en septiembre": 49 km, 108.9 %)
+GET {{host}}/metas/3/progreso
+Authorization: Bearer {{token}}
+
+### Crear una meta (201). idEvento y estado son opcionales
+POST {{host}}/metas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "descripcion": "Correr 60 km en diciembre",
+  "valorObjetivo": 60,
+  "unidad": "km",
+  "fechaInicio": "2026-12-01",
+  "fechaFinalizacion": "2026-12-31"
+}
+
+### Unidad inválida (400)
+POST {{host}}/metas
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "descripcion": "Meta rara",
+  "valorObjetivo": 10,
+  "unidad": "vueltas",
+  "fechaInicio": "2026-12-01",
+  "fechaFinalizacion": "2026-12-31"
+}
+
+### Cambiar una meta, incluido el estado (la 10 es la que se acaba de crear)
+PUT {{host}}/metas/10
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "descripcion": "Correr 60 km en diciembre",
+  "valorObjetivo": 60,
+  "unidad": "km",
+  "fechaInicio": "2026-12-01",
+  "fechaFinalizacion": "2026-12-31",
+  "estado": "en_progreso"
+}
+
+### Borrar una meta (204)
+DELETE {{host}}/metas/10
+Authorization: Bearer {{token}}
